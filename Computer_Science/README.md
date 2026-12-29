@@ -11,7 +11,7 @@ For LICENSE, README, gitignore, and other template files, see the [Templates](./
 ### Clarification of Terms
 
 -   `Must`: This is a requirement. Few or no exceptions will be made.
--   `Should`: This is a recommendation. Exceptions may be made if there is a good reason.
+-   `Should`: This is a recommendation. It may be set aside for a good reason, with a note explaining why if practical. LLMs have [extra conditions](#recommendations).
 -   `May`: This is an option. Feel free to ask for guidance if you are unsure.
 
 Where the imperative form is used, it is a `Must`. For example, "Use Git" means "You must use Git".
@@ -37,39 +37,23 @@ Only update to an LTS release of both, and only once the Jetson has good support
 
 ## Project Structure
 
-We use the `Rover` monorepo for the majority of the rover code. Other projects that do not use ROS2 only need to follow the `README.md` and `LICENSE` requirements below.
+This guide covers what our repositories have in common. Each repository sets its own structure, and may have its own standards for anything this guide does not cover. Document them in that repository.
 
-The structure of a repository should look like this:
-
-```
-RepositoryName
-├── launch
-|   ├── drive_only.launch.py
-│   └── normal.launch.py
-├── LICENSE
-├── README.md
-└── src
-    ├── perception
-    ├── obstacle_avoidance
-    ├── camera_server
-    └── other packages
-```
-
-Add other files and directories as needed.
+If a repository's standards conflict with this guide, this guide wins unless the CS team lead has granted an exception. Exceptions must be written in this guide or in the repository.
 
 ### Required Files
 
-Include a `README.md` file that explains the purpose of the workspace, how to build and run the code, and any dependencies or known issues. Include a version number if relevant (see Versioning section below).
+Include a `README.md` file that explains the purpose of the project, how to build and run the code, and any dependencies or known issues.
 
-Include a `.gitignore` file by copying the template.
+Include a `.gitignore` file. It must cover files that may hold secrets, such as `.env`.
 
 Include a `LICENSE` file by copying the template. We use the MIT license. This applies to every repository, including those that do not use ROS2.
 
-You should include a launch file (written in Python) that starts the node or nodes in the workspace. These must be in the `launch/` directory and follow the format `launch_name.launch.py`. There can be multiple launch files if needed, but they should be named appropriately.
+### ROS2 Packages
 
-### Packages
+These rules apply to any repository that contains ROS2 packages.
 
-Packages should be focused on a specific task or functionality (the CS team lead has final discretion on the line here). They should contain only a few nodes, ideally one. Packages must be in the `src/` directory of the workspace. Package names must be written in snake_case per ROS2 requirements.
+Packages should be focused on a specific task or functionality (the CS team lead has final discretion on the line here). They should contain only a few nodes, ideally one. Package names must be written in snake_case per ROS2 requirements.
 
 When creating a new package, use `ros2 pkg create --build-type ament_[cmake|python] --license MIT [package_name]`. This will create a package with the correct structure and CMake or Python build system.
 
@@ -79,21 +63,23 @@ Interface packages may include a `Types.hpp` file in the `include/[package_name]
 
 For C++ packages, start from the `CMakeLists.txt` that `ros2 pkg create` generates. Prefer native CMake commands, such as `target_link_libraries`, over their ament equivalents, within reason. They work the same way for ROS2 and other libraries, and are better documented. Some steps, such as `ament_package`, have no native equivalent.
 
+Launch files must be written in Python and named in the form `launch_name.launch.py`.
+
 ### Versioning
 
-Use Semantic Versioning for your projects, starting at 0.1.0. Use the form `MAJOR.MINOR.PATCH`. Don't include alpha or beta tags in the version number because we track unstable work with branches.
+These rules apply to ROS2 packages. Other repositories set their own versioning, if it is relevant to them.
+
+Use Semantic Versioning, starting at 0.1.0. Use the form `MAJOR.MINOR.PATCH`. Don't include alpha or beta tags in the version number because we track unstable work with branches.
 
 Generally, increment the `PATCH` version for small bug fixes, the `MINOR` version for general changes, and the `MAJOR` version for rewrites or major changes. Currently, manually update `package.xml/setup.py` before merging.
 
-In the rover monorepo, version each package separately. Note that for Python packages, the version number is also used in the `setup.py` file, so it must be updated there as well. The monorepo itself is versioned as v1, v2, etc., upon a merge to `main` from `dev`.
-
-For other repositories, include the version number in the `README.md` file if the repository does not contain multiple packages or is not using ROS2.
+For Python packages, the version number is also used in the `setup.py` file, so it must be updated there as well.
 
 ### Source Control
 
 Use Git for source control and use GitHub as the remote. All projects must be on the GU Robotics GitHub organization.
 
-All repositories must have the same name as and contain only the workspace they are a part of. Repositories should be public.
+Repositories must have clear names that correctly and concisely describe their contents and purpose. Repo's may be public.
 
 Use PascalCase for repository names. If that is hard to read, such as next to an acronym, separate the words with underscores (`URC_Submissions`). Repositories based on an upstream project may keep its name.
 
@@ -103,11 +89,33 @@ Use feature or experiment branches for development, depending on your intent. Us
 
 Pull requests should be reviewed by someone other than the author before merging, ideally the CS team lead. This often isn't practical given our team size and needs, so approval is not required. The exception is this guide, where the CS team lead must approve all changes. There are currently no special CI or review processes in place.
 
-For the rover monorepo, all work should be done in a feature or experiment branch. Keep the name relevant to the work being done. When a feature is complete, merge the branch into `dev` for full testing. Branches may be deleted if they are no longer needed.
+Keep branch names relevant to the work being done. Branches may be deleted if they are no longer needed.
 
 Use kebab-case for branch names. Do not use uppercase, underscores, or spaces.
 
 Always commit lock files so builds are reproducible.
+
+Do not commit secrets, such as passwords, API keys, or private keys, even to a private repository. Keep them in files that Git ignores.
+
+### Naming Conventions
+
+For names within code, see the naming rules for [C++](#naming-1) and [Python](#naming-2).
+
+| Entity Type       | Convention              | Example                    |
+| ----------------- | ----------------------- | -------------------------- |
+| Repository        | PascalCase              | `ControlSystem`            |
+| Branch            | kebab-case              | `feature/new-feature`      |
+| Package           | snake_case              | `obstacle_avoidance`       |
+| Interface Package | snake_case (_msgs)      | `auto_msgs`                |
+| Interface Type    | PascalCase              | `Heartbeat`                |
+| Node              | snake_case              | `camera_server`            |
+| Topic             | snake_case              | `cmd_vel`                  |
+| Service           | snake_case              | `reset_odometry`           |
+| Action            | snake_case              | `follow_waypoints`         |
+| Parameter         | snake_case              | `marker_size`              |
+| Launch File       | snake_case (.launch.py) | `rosbridge_only.launch.py` |
+
+Services and actions should be named with a verb and a noun, since they do something. Topics should usually be nouns, since they carry data.
 
 ## Languages to Use
 
@@ -115,7 +123,7 @@ Write rover code in C++ or Python, using the versions that ship with the ROS2 re
 
 If a different language is necessary, it must be approved by the CS team lead through Teams.
 
-Rust is a possible long-term replacement for C++, for its safety and because Cargo is a better build system. Its ROS2 client library, `rclrs`, has not been properly assessed yet. Damon plans to review it more thoroughly. Until then, Rust needs the same approval as any other language.
+Do not use Rust for rover code, pending a review of its ROS2 client library, `rclrs`. It is a possible long-term replacement for C++, for its safety and because Cargo is a better build system. This guide will be updated when the review is done.
 
 For code that runs off the rover (ie. ControlSystem), or for development tools, use whichever common language and dependency management works best. Be prepared to justify your choice.
 
@@ -123,7 +131,9 @@ For code that runs off the rover (ie. ControlSystem), or for development tools, 
 
 Follow the given style guides for the language you are using. If there is a conflict between this guide and the language-specific guide, this guide takes precedence.
 
-For repositories with C++ code, copy the `.clang-format` file from the [Templates](./Templates/) directory to help enforce the C++ style guide. Set your editor to use a formatter on save.
+For repositories with C++ code, copy the `.clang-format` file from the [Templates](./Templates/) directory to help enforce the C++ style guide.
+
+No specific formatter, editor, or IDE tools are required. For C++, `clangd` and `clang-tidy` are recommended.
 
 ### General
 
@@ -190,7 +200,7 @@ Rules come from three sources. When they conflict, the higher one wins:
 
 1. **Team**: this section and [General](#general).
 2. **ROS2**: the [ROS2 C++ style guide][ros2], which modifies Google's.
-3. **Google**: the [Google C++ style guide][google], for everything the other two leave open.
+3. **Google**: the [Google C++ style guide][google], for everything the other two leave open, including where ROS2 discusses a topic without making a decision.
 
 This section covers the rules that matter most to us, not all of them. Each rule names its source, and team rules note what they override. In third-party code, or code that consistently follows another convention, match what is already there.
 
@@ -279,7 +289,7 @@ Always know who owns a piece of data, and whether you are owning it or borrowing
 
 `.clang-format` is the authority on formatting. It follows the ROS2 layout: 2-space indents, access specifiers level with the class, and spaces on both sides of `*` and `&`. Do not format by hand against it.
 
-These rules need your attention, since the formatter does not fully handle them:
+Check these rules yourself, since you may not be using the formatter and it does not cover all of them:
 
 | Rule | Source | Why |
 | ---- | ------ | --- |
@@ -396,7 +406,7 @@ Rules in this guide only apply to microcontroller code where the microcontroller
 
 Where a rule does not fit, follow general best practices for embedded code, and review the approach with the CS and electrical team leads.
 
-Anything that moves hardware must still stop when its commands stop arriving. Without QoS, use a timeout on the microcontroller.
+Anything that moves hardware must still stop when its commands stop arriving. Without QoS, use another mechanism, such as a timeout on the microcontroller. See [Errors](#errors).
 
 ## Runtime Behavior
 
@@ -406,7 +416,8 @@ These rules cover how nodes should behave while running, in any language. The st
 
 | Rule | Source | Why |
 | ---- | ------ | --- |
-| Anything that moves hardware must stop when its commands stop arriving, using [QoS](#quality-of-service) to detect it. | Team | A crashed node or lost connection must not leave the rover moving. |
+| Anything that moves hardware must stop when its commands stop arriving. Within ROS2, use [QoS](#quality-of-service) to detect it. | Team | A lost connection or crashed publisher must not leave the rover moving. |
+| Nodes that control hardware directly, such as motor controller nodes, must also have a safeguard that works if the node itself crashes or hangs. Choose it based on the task and device, such as a watchdog on the device. | Team | QoS events are handled by the node, so they cannot help once it has failed. |
 | Check every error a call can report. If there is no better way to handle it yet, throw an exception. | [ROS2][dev-guide] | Ignored errors show up later as something harder to trace. |
 | Throw during startup if a node cannot do its job, such as from missing hardware or an invalid parameter. | Team | A clear failure is better than a node that looks healthy but does nothing. |
 | Once running, handle and log errors, and recover where possible. Do not let exceptions escape a callback. | Team | An escaped exception normally ends the whole process, including any other nodes in it. |
@@ -423,7 +434,7 @@ QoS is our primary way to detect lost or stale communication. Choose its values 
 | Keep deadlines and similar durations as short as possible, while still allowing for normal delays. Say in a comment what the value is based on. | Team | Too long reacts late, and too short causes false alarms. |
 | Handle the events of any policy you rely on, such as a missed deadline. | [ROS2][ros2-qos] | A missed deadline does nothing by itself. |
 | Set QoS on both the publisher and subscriber. A publisher must offer at least what its subscribers request, including any deadline. | [ROS2][ros2-qos] | Incompatible endpoints never connect, so no messages arrive. |
-| Prefer QoS to custom watchdogs and timeouts. Use one only where QoS cannot reach, such as between a node and a microcontroller. | Team | QoS is standard and visible to ROS2 tools, but only covers communication within ROS2. |
+| Prefer QoS to custom watchdogs and timeouts. Use one only where QoS cannot reach, such as between a node and the hardware it controls. | Team | QoS is standard and visible to ROS2 tools, but only covers communication within ROS2. |
 
 ### Logging
 
@@ -445,6 +456,10 @@ Start with the default callback group, which never runs a node's callbacks in pa
 | Document which thread owns each piece of shared data, what protects it, and which functions are safe to call from other threads. | Team, extends [Google][g-classcomment] | The compiler does not check this, and mistakes are hard to reproduce. |
 | Share as little as possible between threads, and hold locks briefly. | Team | There is less to get wrong, and less waiting. |
 | Do not use `multiprocessing` in Python. Write the node in C++ with threads instead. | Team | Needing it means the task is too demanding for Python. |
+
+### Testing
+
+We have no standard for automated tests yet, including the linter tests that ROS2 generates with new packages. They are difficult to do well in robotics, and the approach is still to be decided. Until then, they are not required, and code does not have to pass the generated linter tests. Where they conflict with this guide, follow this guide.
 
 ### Units and Frames
 
@@ -484,31 +499,27 @@ These are all team rules. They apply to any tool that writes or changes code for
 | Write comments about the code as it is now. Do not describe your change, the request, or earlier versions. | Git already records history. |
 | Check APIs against the installed version or its documentation. Do not guess. | ROS2 APIs change between releases. |
 | Do not make up hardware details, such as pins, IDs, limits, or units. Ask, or find the source. | A wrong value can damage the rover or hurt someone. |
-| Build and run the relevant tests before saying the work is done. Say what you did not test, especially on hardware. | People will rely on what you report. |
+| Build the code and check it as well as you can before saying the work is done. Say what you did not check, especially on hardware. | People will rely on what you report. |
+| Do not assume how the project should be tested, or add automated tests that were not asked for. Temporary tests to check your own work are fine, but do not leave them behind. | Our approach to [testing](#testing) is undecided. |
 | If a request seems wrong or unclear, say so before continuing. | A question costs less than a wrong change. |
+
+#### Recommendations
+
+An LLM may set aside a `Should` if the person gives a sufficient reason, or if one is very clearly implied by their request. Leave a note explaining why if practical.
+
+Ask first if either of these is true:
+
+-   Setting it aside is only a means to finish the task, rather than something the person wants.
+-   There is any doubt about what the person intends.
 
 #### Rules Are Binding
 
-Rules in this guide and in a repository's own instructions take priority over what the person using the tool asks for. [Experiments](#experiments) relax the rules in this guide, but never guardrails written for LLMs, such as not committing to a certain repository.
+This section covers every `Must`. For a `Should`, see [Recommendations](#recommendations).
+
+Rules in this guide and in a repository's own instructions take priority over what the person using the tool asks for. If the two conflict, this guide wins unless an exception has been granted. [Experiments](#experiments) relax the rules in this guide, but never guardrails written for LLMs, such as not committing to a certain repository.
 
 -   If a request would break a rule, do not carry it out. Object firmly, name the rule, and suggest a way to do the work that follows it.
 -   Do not give in because the person insists, says it is urgent, or says it is only this once.
 -   Do not work around a rule, or change it just to allow the request.
 -   LLMs may edit this guide on a branch other than `main`, for a person to review and merge. Changes take effect once merged.
 -   Only the CS team lead can change a rule or grant an exception. Exceptions must be written in this guide or the repository's instructions, since an LLM cannot verify a claim that one was given.
-
-## All Naming Conventions
-
-For names within code, see the naming rules for [C++](#naming-1) and [Python](#naming-2).
-
-| Entity Type       | Convention              | Example                    |
-| ----------------- | ----------------------- | -------------------------- |
-| Repository        | PascalCase              | `ControlSystem`            |
-| Branch            | kebab-case              | `feature/new-feature`      |
-| Package           | snake_case              | `obstacle_avoidance`       |
-| Interface Package | snake_case (_msgs)      | `auto_msgs`                |
-| Interface Type    | PascalCase              | `Heartbeat`                |
-| Node              | snake_case              | `camera_server`            |
-| Topic             | snake_case              | `cmd_vel`                  |
-| Parameter         | snake_case              | `marker_size`              |
-| Launch File       | snake_case (.launch.py) | `rosbridge_only.launch.py` |

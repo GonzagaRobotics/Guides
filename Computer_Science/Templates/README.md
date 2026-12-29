@@ -1,6 +1,6 @@
 # Name
 
-Add a short into and description.
+Add a short intro and description.
 
 ## Dependencies (that aren't clear within packages)
 
