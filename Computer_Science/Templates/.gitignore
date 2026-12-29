@@ -6,4 +6,14 @@ log/
 
 __pycache__/
 
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # Add IDE or project specific ignores here
+.vscode/
+.idea/
+.zed/
