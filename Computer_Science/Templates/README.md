@@ -1,14 +1,10 @@
 # Name
 
-Version: X.X.X
+Add a short into and description.
 
-## Description
+## Dependencies (that aren't clear within packages)
 
-## Dependencies
-
-## Compatibility (Optional)
-
-## Build and Run
+## Quick Start
 
 ## Example Usage (Optional)
 
